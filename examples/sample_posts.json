@@ -1,0 +1,70 @@
+{
+ "posts": [
+  {
+   "id": "ex01",
+   "url": "https://example.com/p/ex01/",
+   "author": "sample_cafe_notes",
+   "author_name": "카페 기록 예시",
+   "posted_at": "2026-03-02",
+   "caption": "천장 목구조를 그대로 살린 카페\n📍 서울 용산구 예시로 12\n#카페 #인테리어",
+   "location": {"name": "예시 카페", "lat": 37.5326, "lng": 126.9906},
+   "collections": ["서울"]
+  },
+  {
+   "id": "ex02",
+   "url": "https://example.com/p/ex02/",
+   "author": "sample_food_walker",
+   "author_name": "먹는 산책",
+   "posted_at": "2026-03-10",
+   "caption": "성수동 골목 국숫집. 점심에는 줄을 섭니다 #성수맛집 #국수",
+   "collections": []
+  },
+  {
+   "id": "ex03",
+   "url": "https://example.com/p/ex03/",
+   "author": "sample_trip",
+   "author_name": "주말 여행 예시",
+   "posted_at": "2026-04-01",
+   "caption": "해운대 바다가 보이는 숙소. 부산 1박 2일 코스를 정리했어요",
+   "collections": []
+  },
+  {
+   "id": "ex04",
+   "url": "https://example.com/p/ex04/",
+   "author": "sample_dev_tips",
+   "author_name": "개발 팁 예시",
+   "posted_at": "2026-04-18",
+   "caption": "프롬프트 하나로 랜딩 페이지 시안을 뽑는 법. AI 코딩 에이전트 설정까지",
+   "location": {"name": "Seoul, South Korea", "lat": 37.5665, "lng": 126.978},
+   "collections": ["AI"]
+  },
+  {
+   "id": "ex05",
+   "url": "https://example.com/p/ex05/",
+   "author": "sample_recipe",
+   "author_name": "집밥 예시",
+   "posted_at": "2026-05-03",
+   "caption": "대구탕 끓이는 법. 무를 먼저 넣고 10분 끓여 주세요 #레시피",
+   "collections": []
+  },
+  {
+   "id": "ex06",
+   "url": "https://example.com/p/ex06/",
+   "author": "sample_gallery",
+   "author_name": "전시 메모",
+   "posted_at": "2026-05-21",
+   "caption": "조명 전시가 열리는 작은 갤러리. 위치는 프로필에서 확인하세요",
+   "collections": []
+  },
+  {
+   "id": "ex07",
+   "url": "https://example.com/p/ex07/",
+   "author": "sample_abroad",
+   "author_name": "해외 공간 예시",
+   "posted_at": "2026-06-09",
+   "caption": "도쿄에서 본 가구 매장. 합판과 스테인리스만으로 꾸민 공간",
+   "location": {"name": "Tokyo, Japan", "lat": 35.6762, "lng": 139.6503},
+   "collections": ["design"]
+  }
+ ]
+}

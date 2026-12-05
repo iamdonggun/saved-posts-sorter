@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{--bg:#fff;--fg:#151515;--mute:#6b6b6b;--line:#e6e6e6;--soft:#f6f6f6;--on:#151515;--onfg:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#131313;--fg:#eee;--mute:#9a9a9a;--line:#2c2c2c;--soft:#1d1d1d;--on:#eee;--onfg:#131313}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--fg)}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px;z-index:2}
+h1{font-size:18px;margin:0 0 8px}
+input[type=search]{width:100%;max-width:520px;padding:9px 12px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--fg)}
+main{display:grid;grid-template-columns:260px 1fr;gap:20px;padding:16px;max-width:1280px}
+aside{font-size:13px}
+aside details{margin-bottom:10px}
+aside summary{cursor:pointer;font-weight:700;padding:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0}
+button.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:4px 10px;cursor:pointer}
+button.chip[aria-pressed=true]{background:var(--on);color:var(--onfg);border-color:var(--on)}
+button.chip small{opacity:.6;margin-left:4px}
+.bar{display:flex;gap:12px;align-items:center;margin-bottom:10px;color:var(--mute);flex-wrap:wrap}
+.bar button{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--fg);padding:5px 10px;cursor:pointer}
+ul{list-style:none;margin:0;padding:0}
+li{border-bottom:1px solid var(--line);padding:11px 0}
+li a{color:inherit;text-decoration:none;font-weight:600;overflow-wrap:anywhere}
+li a:hover{text-decoration:underline}
+.meta{color:var(--mute);font-size:12px;margin-top:3px;overflow-wrap:anywhere}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin:3px 4px 0 0;font-size:12px}
+.tag.r{background:var(--soft)}
+#more{margin:16px 0;font:inherit;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--fg);cursor:pointer}
+@media (max-width:760px){main{grid-template-columns:1fr}header{position:static}}
+</style>
+</head>
+<body>
+<header><h1>__TITLE__</h1><input type="search" id="q" placeholder="계정, 첫 줄, 지명 검색"></header>
+<main>
+<aside id="side"></aside>
+<section>
+<div class="bar"><span id="count"></span><button id="reset">고른 것 지우기</button><button id="copy">보이는 링크 복사</button></div>
+<ul id="list"></ul>
+<button id="more">더 보기</button>
+</section>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent);
+const posts=D.posts, sel={region:new Set(),topic:new Set(),coll:new Set()};
+let shown=100;
+const el=(t,a={},...c)=>{const n=document.createElement(t);for(const k in a){if(k==='text')n.textContent=a[k];else n.setAttribute(k,a[k])}n.append(...c);return n};
+const keys={region:p=>p.regions,topic:p=>p.topics,coll:p=>p.collections.length?p.collections:['모음 없음']};
+posts.forEach(p=>p.s=(p.author+' '+p.summary+' '+p.evidence.join(' ')).toLowerCase());
+function match(p,skip){
+  for(const k in sel){if(k===skip||!sel[k].size)continue;if(!keys[k](p).some(v=>sel[k].has(v)))return false}
+  const q=document.getElementById('q').value.trim().toLowerCase();
+  return !q||q.split(/\s+/).every(w=>p.s.includes(w));
+}
+function tally(kind){const m=new Map();posts.forEach(p=>{if(match(p,kind))keys[kind](p).forEach(v=>m.set(v,(m.get(v)||0)+1))});sel[kind].forEach(v=>{if(!m.has(v))m.set(v,0)});return [...m].sort((a,b)=>b[1]-a[1])}
+const open={'주제':true,'서울':true,'서울 밖':true,'해외':false,'모름':false,'기존 모음':false};
+function group(title,kind,items){
+  if(!items.length)return null;
+  const box=el('div',{class:'chips'});
+  items.forEach(([v,n])=>{const b=el('button',{class:'chip',type:'button','aria-pressed':sel[kind].has(v)},v,el('small',{text:n}));
+    b.onclick=()=>{sel[kind].has(v)?sel[kind].delete(v):sel[kind].add(v);shown=100;draw()};box.append(b)});
+  const d=el('details',{},el('summary',{text:title}),box);d.open=open[title];d.ontoggle=()=>open[title]=d.open;return d;
+}
+function visible(){return posts.filter(p=>match(p))}
+function draw(){
+  const side=document.getElementById('side');side.replaceChildren();
+  const regions=tally('region');
+  [group('주제','topic',tally('topic')),
+   ...['서울','서울 밖','해외','모름'].map(g=>group(g,'region',regions.filter(([v])=>D.groups[v]===g))),
+   group('기존 모음','coll',tally('coll'))].forEach(n=>n&&side.append(n));
+  const v=visible();
+  document.getElementById('count').textContent=v.length+' / '+posts.length+'개';
+  const list=document.getElementById('list');list.replaceChildren();
+  v.slice(0,shown).forEach(p=>{
+    const a=el('a',{href:/^https:\/\//.test(p.url)?p.url:'#',target:'_blank',rel:'noopener noreferrer',text:p.summary||'(설명글 없음)'});
+    const meta=el('div',{class:'meta',text:['@'+p.author,p.posted,p.evidence.join(' · ')].filter(Boolean).join('  |  ')});
+    const tags=el('div',{},...p.regions.map(r=>el('span',{class:'tag r',text:r})),...p.topics.map(t=>el('span',{class:'tag',text:t})));
+    list.append(el('li',{},a,meta,tags));
+  });
+  document.getElementById('more').hidden=v.length<=shown;
+}
+document.getElementById('q').oninput=()=>{shown=100;draw()};
+document.getElementById('more').onclick=()=>{shown+=200;draw()};
+document.getElementById('reset').onclick=()=>{for(const k in sel)sel[k].clear();document.getElementById('q').value='';shown=100;draw()};
+document.getElementById('copy').onclick=e=>{navigator.clipboard.writeText(visible().map(p=>p.url).join('\n')).then(()=>{e.target.textContent='복사함';setTimeout(()=>e.target.textContent='보이는 링크 복사',1500)})};
+draw();
+</script>
+</body>
+</html>

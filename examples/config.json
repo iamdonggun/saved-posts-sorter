@@ -1,0 +1,7 @@
+{
+ "collections": {
+  "서울": {"region": "서울"},
+  "AI": {"topics": ["AI"]},
+  "design": {"topics": []}
+ }
+}
